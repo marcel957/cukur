@@ -57,6 +57,7 @@ test('API end-to-end dengan PostgreSQL asli; Midtrans HTTP test double', async t
       owner = await account('Owner'); other = await account('Other Owner'); customer = await account('Customer'); customer2 = await account('Customer Two');
       assert.equal((await request('GET', '/owner/data')).status, 401);
       assert.equal((await request('GET', '/owner/data', undefined, customer.cookie)).status, 403);
+      assert.equal((await request('GET', '/owner/messages', undefined, customer.cookie)).status, 403);
       assert.equal((await request('POST', '/tenants', { name: 'Evil' }, customer.cookie, 'https://evil.example')).status, 403);
       tenant = (await request('POST', '/tenants', { name: 'Test Barber', description: '', phone: '' }, owner.cookie)).data;
       tenant2 = (await request('POST', '/tenants', { name: 'Other Barber' }, other.cookie)).data;

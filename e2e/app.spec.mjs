@@ -135,6 +135,8 @@ test('pelanggan mendaftar, mengubah profil, mencari, memulai chat, dan booking',
 
   // Profil
   await customerPage.goto('/#/profil');
+  await expect(customerPage.getByRole('link', { name: 'Untuk owner', exact: true })).toHaveCount(0);
+  await expect(customerPage.getByRole('button', { name: /Dashboard owner/ })).toHaveCount(0);
   await customerPage.getByLabel('Nomor WhatsApp (opsional)').fill(customer.phone);
   await customerPage.getByRole('button', { name: /Simpan profil/ }).click();
   await expect(customerPage.locator('.save-ok')).toHaveText('Profil tersimpan.');
@@ -175,6 +177,16 @@ test('pelanggan mendaftar, mengubah profil, mencari, memulai chat, dan booking',
   await customerPage.goto('/#/booking');
   await expect(customerPage.locator('.ticket-card')).toHaveCount(1);
   await expect(customerPage.locator('.ticket-card')).toContainText(owner.service);
+  const ticketCard = customerPage.locator('.ticket-card').first();
+  await ticketCard.focus();
+  await expect(ticketCard).toBeFocused();
+  await customerPage.keyboard.press('Enter');
+  await expect(customerPage).toHaveURL(/#\/tiket\/[0-9a-f-]+$/);
+  await customerPage.goto('/#/booking');
+  await ticketCard.focus();
+  await expect(ticketCard).toBeFocused();
+  await customerPage.keyboard.press('Space');
+  await expect(customerPage).toHaveURL(/#\/tiket\/[0-9a-f-]+$/);
 });
 
 test('owner menyetujui booking, menyelesaikan setelah pembayaran uji, dan membalas pesan', async () => {
@@ -201,7 +213,10 @@ test('owner menyetujui booking, menyelesaikan setelah pembayaran uji, dan membal
   await ownerPage.locator('.owner-menu').getByRole('button', { name: 'Pesan pelanggan' }).click();
   const thread = ownerPage.locator('.owner-thread').filter({ hasText: customer.name });
   await expect(thread).toHaveCount(1);
+  await expect(thread).toHaveAttribute('aria-pressed', 'true');
+  await expect(ownerPage.locator('.owner-chat .chat-message.incoming')).toContainText(chatText);
   await thread.click();
+  await expect(thread).toHaveAttribute('aria-pressed', 'true');
   await ownerPage.locator('.owner-chat .compose input').fill(ownerReply);
   await ownerPage.locator('.owner-chat .compose button[type=submit]').click();
   await expect(ownerPage.locator('.owner-chat .chat-message.outgoing').last()).toContainText(ownerReply);
@@ -267,6 +282,48 @@ test('owner menghubungkan merchant Midtrans dan melihat status paket', async () 
 });
 
 test('mobile: tanpa overflow, pencarian kosong, validasi login, navigasi owner, dan Escape menutup dialog', async ({ browser }) => {
+  const publicContext = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  const publicPage = await publicContext.newPage();
+  await publicPage.goto('/');
+  await expect(publicPage.getByRole('link', { name: 'Untuk owner', exact: true })).toHaveCount(0);
+  await publicPage.goto('/#/owner');
+  await expect(publicPage.locator('.auth-intro h1')).toContainText('Senang kamu kembali');
+  await publicContext.close();
+
+  const unknownContext = await browser.newContext();
+  const unknownPage = await unknownContext.newPage();
+  await unknownPage.goto('/#/daftar');
+  await unknownPage.locator('input[autocomplete="name"]').fill('Pelanggan Mobile');
+  await unknownPage.locator('input[type=email]').fill(`customer-mobile-${run}@example.com`);
+  await unknownPage.locator('.password-field input').fill(customer.password);
+  await unknownPage.getByRole('button', { name: /Buat akun gratis/ }).click();
+  await unknownPage.goto('/#/owner');
+  await expect(unknownPage.locator('.onboard-form-wrap h1')).toContainText('barbershop');
+  expect((await unknownPage.request.get('/api/messages')).status()).toBe(200);
+  await unknownContext.close();
+
+  const mobileCustomerContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const mobileCustomer = await mobileCustomerContext.newPage();
+  await mobileCustomer.goto('/#/login');
+  await mobileCustomer.locator('input[type=email]').fill(customer.email);
+  await mobileCustomer.locator('.password-field input').fill(customer.password);
+  await mobileCustomer.getByRole('button', { name: /^Masuk/ }).click();
+  await expect(mobileCustomer.locator('.profile-chip')).toContainText('Pelanggan');
+  await mobileCustomer.goto('/#/booking');
+  await expect(mobileCustomer.locator('.ticket-card')).toHaveCount(1);
+  await expect(mobileCustomer.locator('.ticket-card')).toContainText(owner.service);
+  await mobileCustomer.waitForTimeout(600);
+  await noOverflow(mobileCustomer);
+  await mobileCustomer.goto('/#/pesan');
+  await expect(mobileCustomer.locator('.message-layout')).toBeVisible();
+  const mobileThread = mobileCustomer.locator('.thread-row').filter({ hasText: owner.shop });
+  await expect(mobileThread).toHaveCount(1);
+  await mobileThread.click();
+  await expect(mobileCustomer.locator('.chat-message.outgoing').filter({ hasText: chatText })).toBeVisible();
+  await expect(mobileCustomer.locator('.chat-message.incoming').filter({ hasText: ownerReply })).toBeVisible();
+  await noOverflow(mobileCustomer);
+  await mobileCustomerContext.close();
+
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await mobile.newPage();
   await page.goto('/');
@@ -306,6 +363,14 @@ test('mobile: tanpa overflow, pencarian kosong, validasi login, navigasi owner, 
   await op.goto('/#/owner');
   await expect(op.locator('.stats-grid')).toBeVisible();
   await op.waitForTimeout(600);
+  await noOverflow(op);
+
+  await op.locator('.mobile-menu').click();
+  await op.locator('.owner-menu').getByRole('button', { name: 'Pesan pelanggan' }).click();
+  await expect(op.locator('.owner-thread')).toHaveCount(1);
+  await expect(op.locator('.owner-thread')).toHaveAttribute('aria-pressed', 'true');
+  await expect(op.locator('.owner-chat .chat-message.incoming')).toContainText(chatText);
+  await expect(op.locator('.owner-chat .chat-message.outgoing')).toContainText(ownerReply);
   await noOverflow(op);
 
   const sidebar = op.locator('.owner-sidebar');
