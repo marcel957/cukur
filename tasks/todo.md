@@ -1,0 +1,11 @@
+# Status implementasi
+- [x] Foundation & auth: migrasi dan login dengan PostgreSQL asli lulus.
+- [x] Catalog & isolasi: owner tak dapat membaca/mengubah tenant lain.
+- [x] Booking: dua permintaan bersamaan hanya satu berhasil; tiket hanya untuk pemilik/owner.
+- [x] Billing: nominal server, idempotensi, webhook palsu ditolak, late payment/refund teruji lewat test double.
+- [x] Pelanggan: lokasi, detail, booking, tiket, rating, komentar, pesan, profil.
+- [x] Owner: ringkasan, CRUD, jadwal, booking, transaksi/detail, pelanggan, pesan, gateway, SaaS.
+- [x] Browser: desktop/mobile, keyboard, empty/error, screenshot; Playwright 6/6 lulus.
+- [x] Build, dependency audit, dokumentasi konfigurasi dan checklist deployment.
+- [ ] Transaksi sandbox/live nyata dan go-live: perlu merchant, domain, harga, dan domain email terverifikasi.
+- [ ] Arsip second brain + jurnal backend.
