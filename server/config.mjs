@@ -25,6 +25,7 @@ export function readConfig(env = process.env) {
   if (config.encryptionKey === config.secret) throw new Error('Gunakan encryption key dan auth secret yang berbeda.');
   if (!Number.isInteger(config.trialDays) || config.trialDays < 0 || config.trialDays > 90) throw new Error('Trial harus 0–90 hari.');
   if (config.monthlyPrice !== null && (!Number.isInteger(config.monthlyPrice) || config.monthlyPrice < 1000 || config.monthlyPrice > 100000000)) throw new Error('Harga SaaS tidak valid.');
-  if (production && (!config.appUrl.startsWith('https://') || !config.resendKey || !config.emailFrom)) throw new Error('Produksi membutuhkan HTTPS, RESEND_API_KEY dan EMAIL_FROM terverifikasi.');
+  if (production && !config.appUrl.startsWith('https://')) throw new Error('Produksi membutuhkan HTTPS untuk APP_URL.');
+  if (production && config.resendKey && !config.emailFrom) throw new Error('EMAIL_FROM wajib diisi bila RESEND_API_KEY aktif.');
   return config;
 }

@@ -18,12 +18,12 @@ export function createAuth(pool, config) {
     trustedOrigins: [config.appUrl, ...(!config.production ? [config.devOrigin || 'http://localhost:5173', 'http://127.0.0.1:5173'] : [])],
     emailAndPassword: {
       enabled: true, minPasswordLength: 12, maxPasswordLength: 128,
-      requireEmailVerification: config.production,
+      requireEmailVerification: config.production && !!config.resendKey,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, url }) => sendEmail(user.email, 'Atur ulang password Cukur', url),
     },
     emailVerification: {
-      sendOnSignUp: config.production, autoSignInAfterVerification: true,
+      sendOnSignUp: config.production && !!config.resendKey, autoSignInAfterVerification: true,
       sendVerificationEmail: ({ user, url }) => sendEmail(user.email, 'Verifikasi email Cukur', url),
     },
     session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24, freshAge: 60 * 60 },

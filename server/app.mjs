@@ -64,7 +64,9 @@ export function createApp({ pool, auth, config, gatewayFetch }) {
   app.use('/api', async (req, _res, next) => {
     const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
     if (!session) throw new HttpError(401, 'Masuk dahulu untuk melanjutkan.');
-    if (config.production && !session.user.emailVerified) throw new HttpError(403, 'Verifikasi email dahulu.');
+    // Verifikasi email hanya diwajibkan bila pengiriman email (Resend) benar-benar siap.
+    // Tanpa email terkonfigurasi, pendaftaran tetap bisa dipakai (email_ready: false).
+    if (config.production && config.resendKey && !session.user.emailVerified) throw new HttpError(403, 'Verifikasi email dahulu.');
     req.user = session.user; req.session = session.session; next();
   });
   app.get('/api/me', async (req, res) => {
