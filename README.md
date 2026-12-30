@@ -1,6 +1,6 @@
 # Cukur
 
-SaaS multi-owner untuk barbershop: pelanggan mencari tempat, memilih barber dan slot, membuat booking, melihat tiket, mengirim pesan, dan menulis ulasan. Owner mengelola cabang, barber, layanan, jadwal, booking, transaksi, pesan, ulasan, serta merchant pembayaran milik bisnisnya. Data owner dibatasi di API berdasarkan tenant.
+Platform barbershop untuk pelanggan dan pemilik bisnis: temukan layanan, pesan jadwal, kelola cabang dan barber, pantau booking, serta terhubung dengan pelanggan dalam satu tempat.
 
 ## Jalankan lokal
 
