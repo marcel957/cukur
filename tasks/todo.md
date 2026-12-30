@@ -7,5 +7,7 @@
 - [x] Owner: ringkasan, CRUD, jadwal, booking, transaksi/detail, pelanggan, pesan, gateway, SaaS.
 - [x] Browser: desktop/mobile, keyboard, empty/error, screenshot; Playwright 6/6 lulus.
 - [x] Build, dependency audit, dokumentasi konfigurasi dan checklist deployment.
+- [x] GitHub public `marcel957/cukur`; `.env`, `.env.*`, `.vercel/`, `.local/` ignored; initial push verified.
+- [ ] Vercel/Supabase production: project Supabase current status INACTIVE; restore requires owner dashboard/token. Vercel project and required production environment variables are not configured.
 - [ ] Transaksi sandbox/live nyata dan go-live: perlu merchant, domain, harga, dan domain email terverifikasi.
 - [ ] Arsip second brain + jurnal backend.
